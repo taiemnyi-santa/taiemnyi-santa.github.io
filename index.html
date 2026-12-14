@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таємний Санта онлайн — жеребкування для друзів</title>
+<meta name="description" content="Безкоштовний Таємний Санта українською: створи кімнату, кинь посилання друзям, кожен сам записується з побажанням, сайт робить жеребкування. Без реєстрації.">
+<meta property="og:title" content="Таємний Санта для твоєї компанії">
+<meta property="og:description" content="Створи кімнату, кинь посилання друзям — і сайт сам усіх розподілить. Без реєстрації, українською.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8f0;--ink:#1d1a17;--card:#fff;--line:#ead9c8;--pine:#0f3b2e;--red:#d7263d;--gold:#f2b134;--muted:#6b5f55}
+@media(prefers-color-scheme:dark){:root{--bg:#0b231b;--ink:#f5efe6;--card:#12342a;--line:#24503f;--muted:#b9c8bf}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lobster,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+header{background:var(--pine);color:#fff8f0;position:relative;overflow:hidden}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1.2px,transparent 1.6px),radial-gradient(#fff 1px,transparent 1.4px);background-size:90px 90px,53px 53px;background-position:0 0,20px 30px;opacity:.25}
+.hero{max-width:1000px;margin:auto;padding:28px 16px 34px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;position:relative}
+.hero h1{font-size:clamp(40px,7vw,64px)}
+.hero p{color:#d9e8df;margin:10px 0 0;max-width:32em}
+.hero svg{width:100%;max-height:240px}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:1000px;margin:auto;padding:14px 16px 0;position:relative}
+.top a{text-decoration:none;font-family:Lobster,Georgia,serif;font-size:22px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.hero svg{max-height:150px;order:-1}}
+main{max-width:1000px;margin:auto;padding:24px 16px 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+section h2{font-size:30px;margin-bottom:10px;color:var(--red)}
+label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+button{font:inherit;font-weight:500;min-height:44px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--pine);color:#fff}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.big{background:var(--red);font-size:18px;width:100%;min-height:54px;margin-top:16px}
+button:disabled{opacity:.45;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1 1 150px}
+ul{list-style:none;padding:0;margin:10px 0 0}
+li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.muted{color:var(--muted);font-size:14px}
+.err{color:var(--red);font-weight:500;min-height:1.4em;margin:8px 0 0}
+.share{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px dashed var(--gold);border-radius:12px;padding:8px 8px 8px 12px;margin-top:8px}
+.share code{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code{font-size:28px;font-weight:700;letter-spacing:.15em;color:var(--red)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:20px}
+.steps div{border-top:3px solid var(--gold);padding-top:10px}
+.steps b{display:block;font-size:18px}
+.badge{display:inline-block;background:var(--gold);color:#1d1a17;border-radius:99px;padding:0 10px;font-weight:700;font-size:14px;vertical-align:middle;font-family:Rubik,sans-serif}
+#gift{width:min(230px,65vw);margin:16px auto 0;display:block;cursor:pointer}
+#lid{transition:transform .6s ease}
+.open #lid{transform:translate(0,-60px) rotate(-14deg)}
+#res{display:none;text-align:left;margin-top:14px}
+.open #res{display:block;animation:pop .5s ease}
+.open #tap{display:none}
+.rname{font-family:Lobster,Georgia,serif;font-size:clamp(38px,9vw,54px);color:var(--red);line-height:1.1;margin:4px 0 8px;overflow-wrap:anywhere}
+dl{margin:0}dt{font-size:13px;color:var(--muted);margin-top:10px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#lid{transition:none}.open #res{animation:none}}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px 40px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="snow"></div>
+<div class="top"><a href="./">🎁 Таємний Санта</a></div>
+<div class="hero">
+<div><h1 id="ht">Таємний Санта для твоєї компанії</h1>
+<p id="hp">Створи кімнату, кинь посилання друзям. Кожен сам впише ім'я і побажання, а сайт чесно всіх розподілить. Без реєстрації.</p></div>
+<svg viewBox="0 0 300 220" aria-hidden="true">
+<ellipse cx="150" cy="205" rx="120" ry="10" fill="#0a2a20"/>
+<rect x="60" y="100" width="120" height="100" rx="6" fill="#d7263d"/><rect x="50" y="80" width="140" height="28" rx="6" fill="#b51f33"/>
+<rect x="111" y="80" width="18" height="120" fill="#f2b134"/>
+<path d="M120 80c-30-30-55-10-35 0zM120 80c30-30 55-10 35 0z" fill="none" stroke="#f2b134" stroke-width="8" stroke-linejoin="round"/>
+<rect x="190" y="140" width="70" height="60" rx="5" fill="#f5efe6"/><rect x="185" y="128" width="80" height="18" rx="4" fill="#e3d7c6"/>
+<rect x="219" y="128" width="12" height="72" fill="#1f7a55"/>
+<g fill="#fff8f0"><circle cx="40" cy="40" r="3"/><circle cx="250" cy="30" r="4"/><circle cx="210" cy="80" r="2.5"/><circle cx="20" cy="140" r="2.5"/><circle cx="280" cy="110" r="3"/></g>
+</svg>
+</div></header>
+<main id="app"><p class="muted">Завантаження…</p></main>
+<footer>Таємний Санта · безкоштовно і без реєстрації · дані кімнати бачать лише її учасники</footer>
+
+<script>
+{
+const SB_URL='https://szjrllxukxrzgskibjgb.supabase.co';
+const SB_KEY='sb_publishable_la8edwWSTsVEx0BeqAU23Q_dZLza3WW';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=location.origin+location.pathname;
+const app=$('app');
+const LS='santa-v2';
+const store=(()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}})();
+store.admin=store.admin||{};store.me=store.me||{};
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+
+async function rpc(fn,args){
+ const h={'Content-Type':'application/json',apikey:SB_KEY};
+ if(SB_KEY.startsWith('eyJ'))h.Authorization='Bearer '+SB_KEY;
+ const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args)});
+ const t=await r.text();const j=t?JSON.parse(t):null;
+ if(!r.ok)throw new Error((j&&j.message)||'Щось пішло не так. Спробуй ще раз.');
+ return j;
+}
+function hero(t,p){$('ht').textContent=t;$('hp').textContent=p}
+function go(q){location.href=base+q}
+function busy(btn,on){btn.disabled=on}
+async function copy(txt,btn){try{await navigator.clipboard.writeText(txt);const o=btn.textContent;btn.textContent='Скопійовано ✓';setTimeout(()=>btn.textContent=o,1500)}catch(e){prompt('Скопіюй посилання:',txt)}}
+function shareBox(url){return `<div class="share"><code>${esc(url)}</code><button class="sec" data-copy="${esc(url)}">Копіювати</button></div>`}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy,b)});
+async function shareNative(url,title,btn){if(navigator.share){try{await navigator.share({title,text:'Долучайся до Таємного Санти 🎁',url});return}catch(e){}}copy(url,btn)}
+
+/* ---------- Home ---------- */
+function home(){
+ hero('Таємний Санта для твоєї компанії','Створи кімнату, кинь посилання друзям. Кожен сам впише ім\'я і побажання, а сайт чесно всіх розподілить. Без реєстрації.');
+ const mine=[...Object.entries(store.admin).map(([t,v])=>({href:'?admin='+t,label:v+' (організатор)'})),...Object.entries(store.me).map(([t,v])=>({href:'?me='+t,label:v}))];
+ app.innerHTML=`
+ <div class="grid">
+ <section><h2>Створити кімнату</h2>
+ <form id="cf">
+ <label for="rn">Назва компанії</label><input id="rn" maxlength="60" required placeholder="Напр. Одногрупники 2026">
+ <label for="rb">Бюджет подарунка</label><input id="rb" maxlength="60" placeholder="Напр. до 500 грн">
+ <label for="rd">Коли і де даруємо</label><input id="rd" maxlength="80" placeholder="Напр. 27 грудня, у Сашка">
+ <button class="big" id="cb">Створити кімнату</button><p class="err" id="ce"></p></form></section>
+ <section><h2>Маєш код?</h2>
+ <form id="jf"><label for="jc">Код кімнати від друга</label>
+ <div class="row"><input id="jc" maxlength="8" autocapitalize="characters" placeholder="ABC123"><button>Увійти</button></div></form>
+ ${mine.length?`<h2 style="margin-top:22px;font-size:26px">Мої кімнати</h2><ul>${mine.map(m=>`<li><a href="${esc(base+m.href)}">${esc(m.label)}</a></li>`).join('')}</ul>`:''}
+ </section></div>
+ <div class="steps">
+ <div><b>1. Створи кімнату</b><span class="muted">Назва, бюджет, дата. 10 секунд.</span></div>
+ <div><b>2. Кинь посилання</b><span class="muted">В чат компанії. Кожен записується сам і пише побажання.</span></div>
+ <div><b>3. Жеребкування</b><span class="muted">Один клік, і кожен бачить тільки свого підопічного. Себе ніхто не витягне.</span></div>
+ </div>`;
+ $('cf').addEventListener('submit',async e=>{e.preventDefault();const b=$('cb');busy(b,true);$('ce').textContent='';
+  try{const r=await rpc('create_room',{p_name:$('rn').value,p_budget:$('rb').value,p_date:$('rd').value});store.admin[r.admin_token]=$('rn').value.trim();persist();go('?admin='+r.admin_token)}
+  catch(err){$('ce').textContent=err.message;busy(b,false)}});
+ $('jf').addEventListener('submit',e=>{e.preventDefault();const c=$('jc').value.trim().toUpperCase();if(c)go('?r='+encodeURIComponent(c))});
+}
+
+/* ---------- Organizer ---------- */
+async function admin(tok){
+ let d;try{d=await rpc('admin_view',{p_admin:tok})}catch(e){app.innerHTML=`<section><p class="err">${esc(e.message)}</p></section>`;return}
+ if(!d){app.innerHTML='<section><h2>Кімнату не знайдено</h2><p><a href="./">На головну</a></p></section>';return}
+ store.admin[tok]=d.name;persist();
+ hero(d.name,'Ти організатор. Кинь посилання друзям і зроби жеребкування, коли всі запишуться.');
+ const link=base+'?r='+d.code;
+ app.innerHTML=`<div class="grid">
+ <section><h2>Запроси друзів</h2>
+ <p class="muted">Кинь це посилання в чат. Або продиктуй код: <span class="code">${esc(d.code)}</span></p>
+ ${shareBox(link)}
+ <button class="big" id="sh" style="background:var(--pine)">Поділитися</button>
+ <p class="muted" style="margin-top:14px">Ти теж граєш? Запишись як усі: <a href="${esc(link)}">приєднатися до кімнати</a>.</p>
+ <p class="muted">Збережи цю сторінку в закладки: тільки за цим посиланням можна керувати кімнатою.</p>
+ </section>
+ <section><h2>Учасники <span class="badge">${d.members.length}</span></h2>
+ ${d.budget?`<p class="muted">Бюджет: ${esc(d.budget)}</p>`:''}${d.date?`<p class="muted">Коли: ${esc(d.date)}</p>`:''}
+ <ul>${d.members.map(m=>`<li><span>${esc(m.name)}${m.has_wish?'':' <span class="muted">· без побажання</span>'}</span>${d.drawn?'':`<button class="sec" data-del="${esc(m.id)}" aria-label="Видалити">✕</button>`}</li>`).join('')||'<li class="muted">Поки нікого. Кинь посилання друзям.</li>'}</ul>
+ ${d.drawn?`<p style="margin-top:14px"><b>✅ Жеребкування зроблено.</b> Кожен бачить свого підопічного на своїй сторінці.</p><button class="sec" id="undo">Скасувати й перекинути</button>`
+ :`<button class="big" id="dr" ${d.members.length<3?'disabled':''}>🎲 Жеребкування</button><p class="muted">${d.members.length<3?'Потрібно мінімум 3 учасники.':'Після жеребкування нові люди вже не зможуть приєднатися.'}</p>`}
+ <button class="sec" id="rf" style="margin-top:10px">Оновити список</button>
+ <p class="err" id="ae"></p></section></div>`;
+ $('sh').addEventListener('click',e=>shareNative(link,d.name,e.target));
+ $('rf').addEventListener('click',()=>admin(tok));
+ const act=async(fn,args,btn)=>{if(btn)busy(btn,true);try{await rpc(fn,args);admin(tok)}catch(e){$('ae').textContent=e.message;if(btn)busy(btn,false)}};
+ app.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Видалити учасника?'))act('remove_member',{p_admin:tok,p_member:b.dataset.del},b)}));
+ $('dr')?.addEventListener('click',e=>{if(confirm('Тягнемо? Після цього нові люди не зможуть приєднатися.'))act('draw',{p_admin:tok},e.target)});
+ $('undo')?.addEventListener('click',e=>{if(confirm('Скасувати жеребкування? Пари зникнуть, а людям доведеться дивитися заново.'))act('undo_draw',{p_admin:tok},e.target)});
+}
+
+/* ---------- Join ---------- */
+async function join(code){
+ let d;try{d=await rpc('room_info',{p_code:code})}catch(e){app.innerHTML=`<section><p class="err">${esc(e.message)}</p></section>`;return}
+ if(!d){app.innerHTML='<section><h2>Кімнату не знайдено</h2><p>Перевір код. <a href="./">На головну</a></p></section>';return}
+ const already=Object.entries(store.me).find(([t,v])=>v===d.name);
+ hero(d.name,'Тебе запросили в Таємного Санту! Впиши своє ім\'я і що хочеш отримати.');
+ app.innerHTML=`<div class="grid"><section>
+ ${d.drawn?'<h2>Жеребкування вже було</h2><p>Нових учасників ця кімната вже не приймає. Попроси організатора скасувати жеребкування, якщо тебе забули.</p>':`
+ <h2>Записатися</h2>
+ ${already?`<p class="muted">Ти вже в цій кімнаті: <a href="${esc(base+'?me='+already[0])}">відкрити свою сторінку</a>.</p>`:''}
+ <form id="jf"><label for="nm">Твоє ім'я</label><input id="nm" maxlength="40" required placeholder="Як тебе знають друзі">
+ <label for="wi">Побажання</label><textarea id="wi" maxlength="300" placeholder="Що хочеш отримати, розмір, улюблені кольори… або чого точно не треба"></textarea>
+ <button class="big" id="jb">Я в грі 🎅</button><p class="err" id="je"></p></form>`}
+ </section>
+ <section><h2>Вже в кімнаті <span class="badge">${d.members.length}</span></h2>
+ ${d.budget?`<p class="muted">Бюджет: ${esc(d.budget)}</p>`:''}${d.date?`<p class="muted">Коли: ${esc(d.date)}</p>`:''}
+ <ul>${d.members.map(n=>`<li>${esc(n)}</li>`).join('')||'<li class="muted">Ти будеш першим!</li>'}</ul></section></div>`;
+ $('jf')?.addEventListener('submit',async e=>{e.preventDefault();const b=$('jb');busy(b,true);$('je').textContent='';
+  try{const r=await rpc('join_room',{p_code:code,p_name:$('nm').value,p_wish:$('wi').value});store.me[r.token]=d.name;persist();go('?me='+r.token)}
+  catch(err){$('je').textContent=err.message;busy(b,false)}});
+}
+
+/* ---------- Member ---------- */
+async function me(tok){
+ let d;try{d=await rpc('my_status',{p_token:tok})}catch(e){app.innerHTML=`<section><p class="err">${esc(e.message)}</p></section>`;return}
+ if(!d){app.innerHTML='<section><h2>Сторінку не знайдено</h2><p>Можливо, організатор тебе видалив. <a href="./">На головну</a></p></section>';return}
+ store.me[tok]=d.room;persist();
+ const link=base+'?r='+d.code;
+ hero('Привіт, '+d.name+'!',d.drawn?'Жеребкування відбулося. Відкривай подарунок 🎁':'Ти в кімнаті «'+d.room+'». Чекаємо, поки організатор зробить жеребкування.');
+ const info=`${d.budget?`<dt>Бюджет</dt><dd>${esc(d.budget)}</dd>`:''}${d.date?`<dt>Коли даруємо</dt><dd>${esc(d.date)}</dd>`:''}`;
+ app.innerHTML=`<div class="grid">
+ <section id="box" style="text-align:center">${d.drawn&&d.recipient?`
+ <h2>Твій підопічний</h2><p id="tap" class="muted">Натисни на подарунок. Переконайся, що ніхто не підглядає 👀</p>
+ <svg id="gift" viewBox="0 0 200 200" role="button" tabindex="0" aria-label="Відкрити подарунок">
+ <rect x="35" y="90" width="130" height="100" rx="6" fill="#d7263d"/><rect x="92" y="90" width="16" height="100" fill="#f2b134"/>
+ <g id="lid"><rect x="25" y="66" width="150" height="28" rx="6" fill="#b51f33"/><rect x="92" y="66" width="16" height="28" fill="#f2b134"/>
+ <path d="M100 66c-30-30-55-10-35 0zM100 66c30-30 55-10 35 0z" fill="none" stroke="#f2b134" stroke-width="8" stroke-linejoin="round"/></g></svg>
+ <div id="res"><div class="muted">Ти даруєш подарунок:</div><div class="rname">${esc(d.recipient.name)}</div>
+ <dl><dt>Побажання</dt><dd>${esc(d.recipient.wish||'Нічого не написав(ла). Імпровізуй 😉')}</dd>${info}</dl>
+ <p class="muted">Нікому не кажи 🤫</p></div>`
+ :`<h2>Чекаємо жеребкування</h2><p>Зараз у кімнаті <span class="badge">${d.count}</span> учасників. Коли організатор натисне «Жеребкування», тут з'явиться твій підопічний. Просто відкрий цю сторінку пізніше.</p>
+ <dl style="text-align:left">${info}</dl>
+ <p class="muted" style="text-align:left;margin-top:16px">Поклич ще друзів:</p>${shareBox(link)}
+ <button class="sec" id="rf" style="margin-top:12px">Перевірити ще раз</button>`}
+ <p class="muted" style="margin-top:16px">Збережи це посилання або додай в закладки: це твоя особиста сторінка.</p>
+ </section>
+ <section><h2>Моє побажання</h2>
+ <p class="muted">Можна змінити будь-коли, твій Санта побачить нове.</p>
+ <textarea id="mw" maxlength="300">${esc(d.wish||'')}</textarea>
+ <div class="row" style="margin-top:10px"><button id="sw">Зберегти</button><span class="muted" id="ok"></span></div>
+ </section></div>`;
+ const g=$('gift');if(g){const open=()=>$('box').classList.add('open');g.addEventListener('click',open);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}
+ $('rf')?.addEventListener('click',()=>me(tok));
+ $('sw').addEventListener('click',async e=>{busy(e.target,true);try{await rpc('update_wish',{p_token:tok,p_wish:$('mw').value});$('ok').textContent='Збережено ✓'}catch(err){$('ok').textContent=err.message}busy(e.target,false)});
+}
+
+const q=new URLSearchParams(location.search);
+const uuid=/^[0-9a-f-]{36}$/i;
+if(q.get('admin')&&uuid.test(q.get('admin')))admin(q.get('admin'));
+else if(q.get('me')&&uuid.test(q.get('me')))me(q.get('me'));
+else if(q.get('r'))join(q.get('r').toUpperCase().slice(0,8));
+else home();
+}
+</script>
+</body>
+</html>
