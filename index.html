@@ -63,6 +63,11 @@ dl{margin:0}dt{font-size:13px;color:var(--muted);margin-top:10px}dd{margin:0;whi
 @media(prefers-reduced-motion:reduce){#lid{transition:none}.open #res{animation:none}}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px 40px}
 .hide{display:none!important}
+header.compact .hero{padding:10px 16px 20px;grid-template-columns:1fr}header.compact .hero svg{display:none}header.compact .hero h1{font-size:clamp(30px,6vw,44px)}
+.shares{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.shares>*{flex:1 1 120px;text-align:center;text-decoration:none;display:inline-grid;place-items:center;min-height:44px;border-radius:12px;font-weight:500;padding:8px 12px}
+.tg{background:#229ed9;color:#fff}.vb{background:#7360f2;color:#fff}
+.wchips .chip{font-size:13px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--gold)}
 .icons{display:flex;flex-wrap:wrap;gap:6px}
 .ic{margin:0}.ic input{position:absolute;opacity:0}.ic span{display:grid;place-items:center;width:46px;height:46px;font-size:24px;border:2px solid var(--line);border-radius:12px;cursor:pointer}
 .ic input:checked+span{border-color:var(--red);background:var(--bg)}.ic input:focus-visible+span{outline:3px solid var(--gold)}
@@ -114,11 +119,17 @@ async function rpc(fn,args){
  if(!r.ok)throw new Error((j&&j.message)||'Щось пішло не так. Спробуй ще раз.');
  return j;
 }
-function hero(t,p){$('ht').textContent=t;$('hp').textContent=p}
+function hero(t,p,c){$('ht').textContent=t;$('hp').textContent=p;document.querySelector('header').classList.toggle('compact',!!c)}
+let timer;function poll(fn,ms){clearInterval(timer);if(fn)timer=setInterval(()=>{if(document.hidden)return;const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;if(app.querySelector('[data-dirty]'))return;fn()},ms)}
+const WISH=['Здивуй мене 😉','Щось смачне 🍫','Книжка 📚','Шкарпетки 🧦','Для дому 🏠','Косметика 💄','Щось для гри 🎮'];
+const wishChips=t=>`<div class="chips wchips">${WISH.map(w=>`<button type="button" class="chip" data-w="${w}" data-t="${t}">${w}</button>`).join('')}</div>`;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const ta=$(b.dataset.t);ta.value=(ta.value.trim()?ta.value.trim()+', ':'')+b.dataset.w.replace(/\s\S+$/u,'');ta.dataset.dirty=1;ta.focus()});
+app.addEventListener('input',e=>{if(e.target.matches('textarea,input'))e.target.dataset.dirty=1});
 function go(q){location.href=base+q}
 function busy(btn,on){btn.disabled=on}
 async function copy(txt,btn){try{await navigator.clipboard.writeText(txt);const o=btn.textContent;btn.textContent='Скопійовано ✓';setTimeout(()=>btn.textContent=o,1500)}catch(e){prompt('Скопіюй посилання:',txt)}}
-function shareBox(url){return `<div class="share"><code>${esc(url)}</code><button class="sec" data-copy="${esc(url)}">Копіювати</button></div>`}
+function shareBox(url){const t=encodeURIComponent('Долучайся до Таємного Санти 🎁 '),u=encodeURIComponent(url);return `<div class="share"><code>${esc(url)}</code><button class="sec" data-copy="${esc(url)}">Копіювати</button></div>
+ <div class="shares"><a class="tg" href="https://t.me/share/url?url=${u}&text=${t}" target="_blank" rel="noopener">Telegram</a><a class="vb" href="viber://forward?text=${t}${u}">Viber</a></div>`}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy,b)});
 async function shareNative(url,title,btn){if(navigator.share){try{await navigator.share({title,text:'Долучайся до Таємного Санти 🎁',url});return}catch(e){}}copy(url,btn)}
 
@@ -126,7 +137,9 @@ async function shareNative(url,title,btn){if(navigator.share){try{await navigato
 function home(){
  hero('Таємний Санта для твоєї компанії','Створи кімнату, кинь посилання друзям. Кожен сам впише ім\'я і побажання, а сайт чесно всіх розподілить. Без реєстрації.');
  const mine=[...Object.entries(store.admin).map(([t,v])=>({href:'?admin='+t,label:v+' (організатор)'})),...Object.entries(store.me).map(([t,v])=>({href:'?me='+t,label:v}))];
+ poll(null);
  app.innerHTML=`
+ ${mine.length?`<section style="margin-bottom:20px"><h2>Мої кімнати</h2><ul>${mine.map(m=>`<li><a href="${esc(base+m.href)}">${esc(m.label)}</a><span>→</span></li>`).join('')}</ul></section>`:''}
  <div class="grid">
  <section><h2>Створити кімнату</h2>
  <form id="cf">
@@ -136,13 +149,12 @@ function home(){
  <div class="chips">${[300,500,1000,2000].map(v=>`<button type="button" class="chip" data-b="до ${v} грн">${v} грн</button>`).join('')}</div>
  <div class="two"><div><label for="rd">Дата</label><input id="rd" type="date"></div><div><label for="rp">Де (необов'язково)</label><input id="rp" maxlength="40" placeholder="У Сашка"></div></div>
  <label class="chk"><input type="checkbox" id="me" checked> Я теж граю</label>
- <div id="mef"><label for="mn">Твоє ім'я</label><input id="mn" maxlength="40" placeholder="Як тебе знають друзі">
- <label for="mw">Твоє побажання</label><textarea id="mw" maxlength="300" placeholder="Що хочеш отримати"></textarea></div>
+ <div id="mef"><label for="mn">Твоє ім'я</label><input id="mn" maxlength="40" placeholder="Як тебе знають друзі" value="${esc(store.name||'')}">
+ <label for="mw">Твоє побажання</label><textarea id="mw" maxlength="300" placeholder="Що хочеш отримати"></textarea>${wishChips('mw')}</div>
  <button class="big" id="cb">Створити кімнату</button><p class="err" id="ce"></p></form></section>
  <section><h2>Маєш код?</h2>
  <form id="jf"><label for="jc">Код кімнати від друга</label>
  <div class="row"><input id="jc" maxlength="8" autocapitalize="characters" placeholder="ABC123"><button>Увійти</button></div></form>
- ${mine.length?`<h2 style="margin-top:22px;font-size:26px">Мої кімнати</h2><ul>${mine.map(m=>`<li><a href="${esc(base+m.href)}">${esc(m.label)}</a></li>`).join('')}</ul>`:''}
  </section></div>
  <div class="steps">
  <div><b>1. Створи кімнату</b><span class="muted">Назва, бюджет, дата. 10 секунд.</span></div>
@@ -158,7 +170,7 @@ function home(){
   const dv=$('rd').value,when=[dv?new Date(dv+'T12:00').toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'}):'',$('rp').value.trim()].filter(Boolean).join(', ');
   try{const r=await rpc('create_room',{p_name:$('rn').value,p_budget:$('rb').value,p_date:when,p_icon:(app.querySelector('input[name=ic]:checked')||{}).value||'🎁'});
    store.admin[r.admin_token]=$('rn').value.trim();persist();
-   if(playing){try{const j=await rpc('join_room',{p_code:r.code,p_name:mn,p_wish:$('mw').value});store.me[j.token]=$('rn').value.trim();persist()}catch(err){}}
+   if(playing){store.name=mn;persist();try{const j=await rpc('join_room',{p_code:r.code,p_name:mn,p_wish:$('mw').value});store.me[j.token]=$('rn').value.trim();persist()}catch(err){}}
    go('?admin='+r.admin_token)}
   catch(err){$('ce').textContent=err.message;busy(b,false)}});
  $('jf').addEventListener('submit',e=>{e.preventDefault();const c=$('jc').value.trim().toUpperCase();if(c)go('?r='+encodeURIComponent(c))});
@@ -169,7 +181,9 @@ async function admin(tok){
  let d;try{d=await rpc('admin_view',{p_admin:tok})}catch(e){app.innerHTML=`<section><p class="err">${esc(e.message)}</p></section>`;return}
  if(!d){app.innerHTML='<section><h2>Кімнату не знайдено</h2><p><a href="./">На головну</a></p></section>';return}
  store.admin[tok]=d.name;persist();
- hero((d.icon||'🎁')+' '+d.name,'Ти організатор. Кинь посилання друзям і зроби жеребкування, коли всі запишуться.');
+ hero((d.icon||'🎁')+' '+d.name,'Ти організатор. Кинь посилання друзям і зроби жеребкування, коли всі запишуться.',1);
+ poll(d.drawn?null:()=>admin(tok),15000);
+ const ww=d.members.filter(m=>m.has_wish).length;
  const link=base+'?r='+d.code;
  const nm=Object.fromEntries(d.members.map(m=>[m.id,m.name]));
  const opts=d.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
@@ -177,16 +191,16 @@ async function admin(tok){
  <section><h2>Запроси друзів</h2>
  <p class="muted">Кинь це посилання в чат. Або продиктуй код: <span class="code">${esc(d.code)}</span></p>
  ${shareBox(link)}
- <button class="big" id="sh" style="background:var(--pine)">Поділитися</button>
  ${Object.values(store.me).includes(d.name)?'':`<p class="muted" style="margin-top:14px">Ти теж граєш? Запишись як усі: <a href="${esc(link)}">приєднатися до кімнати</a>.</p>`}
  <p class="muted">Збережи цю сторінку в закладки: тільки за цим посиланням можна керувати кімнатою.</p>
  </section>
  <section><h2>Учасники <span class="badge">${d.members.length}</span></h2>
+ ${d.members.length?`<p class="muted" style="margin:0">Побажання написали ${ww} з ${d.members.length}</p><div class="prog"><i style="width:${Math.round(ww/d.members.length*100)}%"></i></div>`:''}
  ${d.budget?`<p class="muted">Бюджет: ${esc(d.budget)}</p>`:''}${d.date?`<p class="muted">Коли: ${esc(d.date)}</p>`:''}
  <ul>${d.members.map(m=>`<li><span>${esc(m.name)}${m.has_wish?'':' <span class="muted">· без побажання</span>'}</span>${d.drawn?'':`<button class="sec" data-del="${esc(m.id)}" aria-label="Видалити">✕</button>`}</li>`).join('')||'<li class="muted">Поки нікого. Кинь посилання друзям.</li>'}</ul>
  ${d.drawn?`<p style="margin-top:14px"><b>✅ Жеребкування зроблено.</b> Кожен бачить свого підопічного на своїй сторінці.</p><button class="sec" id="undo">Скасувати й перекинути</button>`
  :`<button class="big" id="dr" ${d.members.length<3?'disabled':''}>🎲 Жеребкування</button><p class="muted">${d.members.length<3?'Потрібно мінімум 3 учасники.':'Після жеребкування нові люди вже не зможуть приєднатися.'}</p>`}
- <button class="sec" id="rf" style="margin-top:10px">Оновити список</button>
+ ${d.drawn?'':'<p class="muted" style="margin-top:10px">Список оновлюється сам кожні 15 секунд.</p>'}
  <p class="err" id="ae"></p></section>
  ${d.members.length>=2?`<section><h2>Винятки</h2>
  <p class="muted">Пари, які не повинні тягнути одне одного. Наприклад, хлопець і дівчина, які й так дарують одне одному.</p>
@@ -197,8 +211,6 @@ async function admin(tok){
  $('xadd')?.addEventListener('click',e=>act('add_exclusion',{p_admin:tok,p_a:$('xa').value,p_b:$('xb').value},e.target));
  if($('xb'))$('xb').selectedIndex=1;
  app.querySelectorAll('[data-ra]').forEach(b=>b.addEventListener('click',()=>act('remove_exclusion',{p_admin:tok,p_a:b.dataset.ra,p_b:b.dataset.rb},b)));
- $('sh').addEventListener('click',e=>shareNative(link,d.name,e.target));
- $('rf').addEventListener('click',()=>admin(tok));
  const act=async(fn,args,btn)=>{if(btn)busy(btn,true);try{await rpc(fn,args);admin(tok)}catch(e){$('ae').textContent=e.message;if(btn)busy(btn,false)}};
  app.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('Видалити учасника?'))act('remove_member',{p_admin:tok,p_member:b.dataset.del},b)}));
  $('dr')?.addEventListener('click',e=>{if(confirm('Тягнемо? Після цього нові люди не зможуть приєднатися.'))act('draw',{p_admin:tok},e.target)});
@@ -210,20 +222,20 @@ async function join(code){
  let d;try{d=await rpc('room_info',{p_code:code})}catch(e){app.innerHTML=`<section><p class="err">${esc(e.message)}</p></section>`;return}
  if(!d){app.innerHTML='<section><h2>Кімнату не знайдено</h2><p>Перевір код. <a href="./">На головну</a></p></section>';return}
  const already=Object.entries(store.me).find(([t,v])=>v===d.name);
- hero((d.icon||'🎁')+' '+d.name,'Тебе запросили в Таємного Санту! Впиши своє ім\'я і що хочеш отримати.');
+ hero((d.icon||'🎁')+' '+d.name,'Тебе запросили в Таємного Санту! Впиши своє ім\'я і що хочеш отримати.',1);poll(null);
  app.innerHTML=`<div class="grid"><section>
  ${d.drawn?'<h2>Жеребкування вже було</h2><p>Нових учасників ця кімната вже не приймає. Попроси організатора скасувати жеребкування, якщо тебе забули.</p>':`
  <h2>Записатися</h2>
  ${already?`<p class="muted">Ти вже в цій кімнаті: <a href="${esc(base+'?me='+already[0])}">відкрити свою сторінку</a>.</p>`:''}
- <form id="jf"><label for="nm">Твоє ім'я</label><input id="nm" maxlength="40" required placeholder="Як тебе знають друзі">
- <label for="wi">Побажання</label><textarea id="wi" maxlength="300" placeholder="Що хочеш отримати, розмір, улюблені кольори… або чого точно не треба"></textarea>
+ <form id="jf"><label for="nm">Твоє ім'я</label><input id="nm" maxlength="40" required placeholder="Як тебе знають друзі" value="${esc(store.name||'')}">
+ <label for="wi">Побажання</label><textarea id="wi" maxlength="300" placeholder="Що хочеш отримати, розмір, улюблені кольори… або чого точно не треба"></textarea>${wishChips('wi')}
  <button class="big" id="jb">Я в грі 🎅</button><p class="err" id="je"></p></form>`}
  </section>
  <section><h2>Вже в кімнаті <span class="badge">${d.members.length}</span></h2>
  ${d.budget?`<p class="muted">Бюджет: ${esc(d.budget)}</p>`:''}${d.date?`<p class="muted">Коли: ${esc(d.date)}</p>`:''}
  <ul>${d.members.map(n=>`<li>${esc(n)}</li>`).join('')||'<li class="muted">Ти будеш першим!</li>'}</ul></section></div>`;
  $('jf')?.addEventListener('submit',async e=>{e.preventDefault();const b=$('jb');busy(b,true);$('je').textContent='';
-  try{const r=await rpc('join_room',{p_code:code,p_name:$('nm').value,p_wish:$('wi').value});store.me[r.token]=d.name;persist();go('?me='+r.token)}
+  try{const r=await rpc('join_room',{p_code:code,p_name:$('nm').value,p_wish:$('wi').value});store.me[r.token]=d.name;store.name=$('nm').value.trim();persist();go('?me='+r.token)}
   catch(err){$('je').textContent=err.message;busy(b,false)}});
 }
 
@@ -233,7 +245,8 @@ async function me(tok){
  if(!d){app.innerHTML='<section><h2>Сторінку не знайдено</h2><p>Можливо, організатор тебе видалив. <a href="./">На головну</a></p></section>';return}
  store.me[tok]=d.room;persist();
  const link=base+'?r='+d.code;
- hero('Привіт, '+d.name+'!',d.drawn?'Жеребкування відбулося. Відкривай подарунок 🎁':'Ти в кімнаті «'+d.room+'». Чекаємо, поки організатор зробить жеребкування.');
+ hero('Привіт, '+d.name+'!',d.drawn?'Жеребкування відбулося. Відкривай подарунок 🎁':'Ти в кімнаті «'+d.room+'». Чекаємо, поки організатор зробить жеребкування.',1);
+ poll(d.drawn?null:()=>me(tok),20000);
  const info=`${d.budget?`<dt>Бюджет</dt><dd>${esc(d.budget)}</dd>`:''}${d.date?`<dt>Коли даруємо</dt><dd>${esc(d.date)}</dd>`:''}`;
  app.innerHTML=`<div class="grid">
  <section id="box" style="text-align:center">${d.drawn&&d.recipient?`
@@ -248,17 +261,16 @@ async function me(tok){
  :`<h2>Чекаємо жеребкування</h2><p>Зараз у кімнаті <span class="badge">${d.count}</span> учасників. Коли організатор натисне «Жеребкування», тут з'явиться твій підопічний. Просто відкрий цю сторінку пізніше.</p>
  <dl style="text-align:left">${info}</dl>
  <p class="muted" style="text-align:left;margin-top:16px">Поклич ще друзів:</p>${shareBox(link)}
- <button class="sec" id="rf" style="margin-top:12px">Перевірити ще раз</button>`}
+ <p class="muted" style="text-align:left">Сторінка оновиться сама, щойно буде жеребкування.</p>`}
  <p class="muted" style="margin-top:16px">Збережи це посилання або додай в закладки: це твоя особиста сторінка.</p>
  </section>
  <section><h2>Моє побажання</h2>
  <p class="muted">Можна змінити будь-коли, твій Санта побачить нове.</p>
- <textarea id="mw" maxlength="300">${esc(d.wish||'')}</textarea>
+ <textarea id="mw" maxlength="300">${esc(d.wish||'')}</textarea>${wishChips('mw')}
  <div class="row" style="margin-top:10px"><button id="sw">Зберегти</button><span class="muted" id="ok"></span></div>
  </section></div>`;
  const g=$('gift');if(g){const open=()=>$('box').classList.add('open');g.addEventListener('click',open);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}
- $('rf')?.addEventListener('click',()=>me(tok));
- $('sw').addEventListener('click',async e=>{busy(e.target,true);try{await rpc('update_wish',{p_token:tok,p_wish:$('mw').value});$('ok').textContent='Збережено ✓'}catch(err){$('ok').textContent=err.message}busy(e.target,false)});
+ $('sw').addEventListener('click',async e=>{busy(e.target,true);try{await rpc('update_wish',{p_token:tok,p_wish:$('mw').value});$('ok').textContent='Збережено ✓';delete $('mw').dataset.dirty}catch(err){$('ok').textContent=err.message}busy(e.target,false)});
 }
 
 const q=new URLSearchParams(location.search);
