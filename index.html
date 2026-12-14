@@ -274,6 +274,7 @@ async function me(tok){
 }
 
 const q=new URLSearchParams(location.search);
+if(location.search)document.querySelector('header').classList.add('compact');
 const uuid=/^[0-9a-f-]{36}$/i;
 if(q.get('admin')&&uuid.test(q.get('admin')))admin(q.get('admin'));
 else if(q.get('me')&&uuid.test(q.get('me')))me(q.get('me'));
