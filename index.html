@@ -178,7 +178,7 @@ async function admin(tok){
  <p class="muted">Кинь це посилання в чат. Або продиктуй код: <span class="code">${esc(d.code)}</span></p>
  ${shareBox(link)}
  <button class="big" id="sh" style="background:var(--pine)">Поділитися</button>
- <p class="muted" style="margin-top:14px">Ти теж граєш? Запишись як усі: <a href="${esc(link)}">приєднатися до кімнати</a>.</p>
+ ${Object.values(store.me).includes(d.name)?'':`<p class="muted" style="margin-top:14px">Ти теж граєш? Запишись як усі: <a href="${esc(link)}">приєднатися до кімнати</a>.</p>`}
  <p class="muted">Збережи цю сторінку в закладки: тільки за цим посиланням можна керувати кімнатою.</p>
  </section>
  <section><h2>Учасники <span class="badge">${d.members.length}</span></h2>
